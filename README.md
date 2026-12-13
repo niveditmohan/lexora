@@ -6,6 +6,18 @@ A free, no-login translator that works by **typing**, **speaking**, or pointing 
 
 ---
 
+## Screenshots
+
+**Home page: type, speak, or use your camera**
+
+![Lexora home page translating English to Hindi](screenshots/home.png)
+
+**Translating English to Malayalam**
+
+![Lexora translating "Where is the nearest bus stop?" from English to Malayalam](screenshots/translate.png)
+
+---
+
 ## Features
 
 - **Type mode:** live translation as you type (debounced), with swap-languages, copy, clear and text-to-speech.
@@ -75,7 +87,10 @@ GitHub Pages and Netlify also work with no configuration.
 
 ```
 lexora/
-├── index.html    # The entire app (HTML, CSS and JavaScript)
+├── index.html        # The entire app (HTML, CSS and JavaScript)
+├── screenshots/      # Images used in this README
+│   ├── home.png
+│   └── translate.png
 ├── README.md
 ├── LICENSE
 └── .gitignore
@@ -92,3 +107,4 @@ Released under the [MIT License](LICENSE).
 ## Author
 
 Made by **Nivedit Mohan**.
+
