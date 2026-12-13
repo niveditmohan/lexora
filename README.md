@@ -10,11 +10,11 @@ A free, no-login translator that works by **typing**, **speaking**, or pointing 
 
 **Home page: type, speak, or use your camera**
 
-![Lexora home page translating English to Hindi](screenshots/home.png)
+![Lexora home page translating English to Hindi](home.png)
 
 **Translating English to Malayalam**
 
-![Lexora translating "Where is the nearest bus stop?" from English to Malayalam](screenshots/translate.png)
+![Lexora translating "Where is the nearest bus stop?" from English to Malayalam](translate.png)
 
 ---
 
