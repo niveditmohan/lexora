@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lexora — Translate Anything</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080c14;
+    --surface: #0e1421;
+    --surface2: #141c2e;
+    --surface3: #1a2440;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --accent: #00d4a0;
+    --accent-dim: rgba(0,212,160,0.12);
+    --accent-glow: rgba(0,212,160,0.25);
+    --text: #f0f4ff;
+    --text2: rgba(240,244,255,0.55);
+    --text3: rgba(240,244,255,0.3);
+    --red: #ff5f5f;
+    --amber: #f5a623;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 0.5px solid var(--border);
+    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8,12,20,0.85);
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .nav-badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 0.5px solid rgba(0,212,160,0.35);
+    color: var(--accent);
+    background: var(--accent-dim);
+    font-weight: 500;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 48px 24px 32px;
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--text2); font-size: 15px; max-width: 480px; margin: 0 auto; line-height: 1.6; }
+
+  /* MODE TABS */
+  .mode-tabs {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    padding: 0 24px 28px;
+  }
+  .mode-tab {
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 20px;
+    border-radius: 30px;
+    border: 0.5px solid var(--border2);
+    background: var(--surface);
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-family: var(--font-body);
+  }
+  .mode-tab svg { width: 16px; height: 16px; }
+  .mode-tab:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+  .mode-tab.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: rgba(0,212,160,0.35);
+  }
+
+  /* MAIN CARD */
+  .main-container { max-width: 820px; margin: 0 auto; padding: 0 20px 48px; width: 100%; }
+  .translator-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  /* LANG BAR */
+  .lang-bar {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 0.5px solid var(--border);
+    gap: 10px;
+    background: var(--surface2);
+  }
+  .lang-select {
+    flex: 1;
+    background: var(--surface3);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(240,244,255,0.4)' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+  }
+  .lang-select:focus { border-color: var(--accent); }
+  .swap-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--surface3);
+    border: 0.5px solid var(--border2);
+    color: var(--text2);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .swap-btn:hover { background: var(--accent-dim); color: var(--accent); border-color: rgba(0,212,160,0.35); }
+  .swap-btn svg { width: 15px; height: 15px; }
+
+  /* TEXT MODE */
+  #textPanel { display: flex; flex-direction: column; }
+  .text-panes { display: grid; grid-template-columns: 1fr 1fr; min-height: 220px; }
+  .text-pane { display: flex; flex-direction: column; }
+  .text-pane:first-child { border-right: 0.5px solid var(--border); }
+  .pane-label {
+    padding: 10px 16px 6px;
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  textarea.input-text {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 16px;
+    font-family: var(--font-body);
+    padding: 6px 16px 16px;
+    resize: none;
+    outline: none;
+    line-height: 1.6;
+    min-height: 160px;
+  }
+  textarea.input-text::placeholder { color: var(--text3); }
+  .output-text {
+    flex: 1;
+    padding: 6px 16px 16px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--accent);
+    font-weight: 400;
+    min-height: 160px;
+    word-break: break-word;
+  }
+  .output-placeholder { color: var(--text3); font-weight: 400; }
+  .text-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    border-top: 0.5px solid var(--border);
+    background: var(--surface2);
+  }
+  .action-group { display: flex; gap: 6px; }
+  .act-btn {
+    display: flex; align-items: center; gap: 5px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.15s;
+  }
+  .act-btn svg { width: 14px; height: 14px; }
+  .act-btn:hover { background: var(--surface3); color: var(--text); }
+  .act-btn.primary {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: rgba(0,212,160,0.3);
+    font-weight: 500;
+  }
+  .act-btn.primary:hover { background: rgba(0,212,160,0.2); }
+  .char-count { font-size: 11px; color: var(--text3); }
+
+  /* VOICE MODE */
+  #voicePanel { display: none; flex-direction: column; align-items: center; padding: 40px 24px; gap: 24px; }
+  .voice-ring {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: var(--accent-dim);
+    border: 1.5px solid rgba(0,212,160,0.3);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .voice-ring:hover { background: rgba(0,212,160,0.18); transform: scale(1.04); }
+  .voice-ring.listening {
+    background: rgba(0,212,160,0.2);
+    border-color: var(--accent);
+    animation: breathe 1.2s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%,100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+    50% { box-shadow: 0 0 0 18px transparent; }
+  }
+  .voice-ring svg { width: 40px; height: 40px; color: var(--accent); }
+  .voice-hint { color: var(--text2); font-size: 14px; text-align: center; }
+  .voice-transcript-box {
+    width: 100%;
+    max-width: 500px;
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: none;
+  }
+  .vt-original { color: var(--text2); font-size: 14px; margin-bottom: 6px; }
+  .vt-translated { color: var(--accent); font-size: 18px; font-weight: 500; line-height: 1.4; }
+  .voice-actions { display: flex; gap: 8px; }
+
+  /* CAMERA MODE */
+  #cameraPanel { display: none; flex-direction: column; align-items: center; gap: 0; }
+  .camera-wrapper {
+    width: 100%;
+    position: relative;
+    background: #000;
+    min-height: 300px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  #cameraVideo { width: 100%; max-height: 360px; object-fit: cover; display: block; }
+  .camera-overlay {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .scan-frame {
+    width: 220px; height: 120px;
+    border-radius: 10px;
+    position: relative;
+  }
+  .sf-corner {
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: var(--accent);
+    border-style: solid;
+    border-width: 0;
+  }
+  .sf-corner.tl { top:0;left:0; border-top-width:2.5px;border-left-width:2.5px; border-radius:4px 0 0 0; }
+  .sf-corner.tr { top:0;right:0; border-top-width:2.5px;border-right-width:2.5px; border-radius:0 4px 0 0; }
+  .sf-corner.bl { bottom:0;left:0; border-bottom-width:2.5px;border-left-width:2.5px; border-radius:0 0 0 4px; }
+  .sf-corner.br { bottom:0;right:0; border-bottom-width:2.5px;border-right-width:2.5px; border-radius:0 0 4px 0; }
+  .scan-beam {
+    position: absolute;
+    left:0;right:0;height:1.5px;top:0;
+    background: linear-gradient(90deg,transparent,var(--accent),transparent);
+    animation: beam 2s ease-in-out infinite;
+  }
+  @keyframes beam { 0%,100%{top:0;opacity:0.7} 50%{top:100%;opacity:1} }
+  .camera-placeholder {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    color: var(--text3);
+  }
+  .camera-placeholder svg { width: 48px; height: 48px; opacity: 0.4; }
+  .camera-placeholder p { font-size: 14px; }
+  .camera-controls {
+    width: 100%;
+    padding: 16px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    border-top: 0.5px solid var(--border);
+    background: var(--surface2);
+  }
+  .cam-result {
+    width: 100%;
+    padding: 0 20px 16px;
+    background: var(--surface2);
+    display: none;
+  }
+  .cam-result-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .cam-original { color: var(--text2); font-size: 14px; margin-bottom: 4px; }
+  .cam-translated { color: var(--accent); font-size: 20px; font-weight: 500; }
+
+  /* STATUS */
+  .status-bar-bottom {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 16px;
+    border-top: 0.5px solid var(--border);
+    background: var(--surface2);
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .status-dot.loading { background: var(--amber); animation: blink 0.7s ease-in-out infinite; }
+  .status-dot.error { background: var(--red); animation: none; }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+  /* HISTORY */
+  .history-section { margin-top: 32px; }
+  .history-title {
+    font-size: 12px; color: var(--text3); text-transform: uppercase;
+    letter-spacing: 0.6px; margin-bottom: 12px; padding: 0 4px;
+  }
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .history-item {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .history-item:hover { border-color: var(--border2); }
+  .hi-text { flex: 1; }
+  .hi-original { font-size: 13px; color: var(--text2); margin-bottom: 3px; }
+  .hi-translated { font-size: 14px; color: var(--accent); font-weight: 500; }
+  .hi-meta { font-size: 10px; color: var(--text3); margin-top: 4px; }
+  .hi-delete {
+    background: none; border: none; color: var(--text3);
+    cursor: pointer; padding: 2px; font-size: 16px; line-height: 1;
+    transition: color 0.15s;
+  }
+  .hi-delete:hover { color: var(--red); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--surface3);
+    border: 0.5px solid var(--border2);
+    border-radius: 30px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--text);
+    display: none;
+    z-index: 999;
+    animation: fadeup 0.2s ease;
+  }
+  @keyframes fadeup { from{opacity:0;transform:translateX(-50%) translateY(8px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+  /* FOOTER */
+  footer {
+    margin-top: auto;
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: var(--text3);
+    border-top: 0.5px solid var(--border);
+  }
+
+  @media(max-width:600px) {
+    .text-panes { grid-template-columns: 1fr; }
+    .text-pane:first-child { border-right: none; border-bottom: 0.5px solid var(--border); }
+    nav { padding: 14px 16px; }
+    .mode-tab span { display: none; }
+    .mode-tab { padding: 9px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    Lexora
+  </div>
+  <span class="nav-badge">Free · No login needed</span>
+</nav>
+
+<div class="hero">
+  <h1>Translate <span>any language</span><br/>instantly</h1>
+  <p>Type, speak, or use your camera. Supports all Indian regional languages and more!</p>
+</div>
+
+<div class="mode-tabs">
+  <button class="mode-tab active" onclick="switchMode('text',this)" id="tab-text">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    <span>Type</span>
+  </button>
+  <button class="mode-tab" onclick="switchMode('voice',this)" id="tab-voice">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    <span>Voice</span>
+  </button>
+  <button class="mode-tab" onclick="switchMode('camera',this)" id="tab-camera">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    <span>Camera</span>
+  </button>
+</div>
+
+<div class="main-container">
+  <div class="translator-card">
+
+    <!-- LANG BAR -->
+    <div class="lang-bar">
+      <select class="lang-select" id="fromLang" onchange="onLangChange()">
+        <option value="auto">Detect language</option>
+        <option value="ta">Tamil</option>
+        <option value="te">Telugu</option>
+        <option value="hi">Hindi</option>
+        <option value="kn">Kannada</option>
+        <option value="ml">Malayalam</option>
+        <option value="bn">Bengali</option>
+        <option value="mr">Marathi</option>
+        <option value="gu">Gujarati</option>
+        <option value="pa">Punjabi</option>
+        <option value="or">Odia</option>
+        <option value="ur">Urdu</option>
+        <option value="en" selected>English</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="zh">Chinese</option>
+        <option value="ja">Japanese</option>
+        <option value="ar">Arabic</option>
+        <option value="ru">Russian</option>
+        <option value="pt">Portuguese</option>
+      </select>
+      <button class="swap-btn" onclick="swapLangs()" title="Swap languages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4 4 4"/><path d="M17 8v12m0 0 4-4m-4 4-4-4"/></svg>
+      </button>
+      <select class="lang-select" id="toLang" onchange="onLangChange()">
+        <option value="ta" selected>Tamil</option>
+        <option value="te">Telugu</option>
+        <option value="hi">Hindi</option>
+        <option value="kn">Kannada</option>
+        <option value="ml">Malayalam</option>
+        <option value="bn">Bengali</option>
+        <option value="mr">Marathi</option>
+        <option value="gu">Gujarati</option>
+        <option value="pa">Punjabi</option>
+        <option value="or">Odia</option>
+        <option value="ur">Urdu</option>
+        <option value="en">English</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="zh">Chinese</option>
+        <option value="ja">Japanese</option>
+        <option value="ar">Arabic</option>
+        <option value="ru">Russian</option>
+        <option value="pt">Portuguese</option>
+      </select>
+    </div>
+
+    <!-- TEXT PANEL -->
+    <div id="textPanel">
+      <div class="text-panes">
+        <div class="text-pane">
+          <div class="pane-label">Your text</div>
+          <textarea class="input-text" id="inputText" placeholder="Start typing here..." oninput="onInput()" maxlength="1000"></textarea>
+        </div>
+        <div class="text-pane">
+          <div class="pane-label">Translation</div>
+          <div class="output-text" id="outputText"><span class="output-placeholder">Translation appears here</span></div>
+        </div>
+      </div>
+      <div class="text-actions">
+        <div class="action-group">
+          <button class="act-btn" onclick="clearText()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Clear
+          </button>
+          <button class="act-btn" onclick="speakText('input')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            Speak
+          </button>
+        </div>
+        <span class="char-count" id="charCount">0 / 1000</span>
+        <div class="action-group">
+          <button class="act-btn" onclick="speakText('output')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            Listen
+          </button>
+          <button class="act-btn" onclick="copyOutput()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+          <button class="act-btn primary" onclick="translateNow()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+            Translate
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VOICE PANEL -->
+    <div id="voicePanel">
+      <div class="voice-hint" id="voiceHint">Tap the mic and speak</div>
+      <div class="voice-ring" id="voiceRing" onclick="toggleVoice()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </div>
+      <div class="voice-transcript-box" id="voiceBox">
+        <div class="vt-original" id="voiceOriginal"></div>
+        <div class="vt-translated" id="voiceTranslated"></div>
+      </div>
+      <div class="voice-actions">
+        <button class="act-btn" id="voiceSpeakBtn" onclick="speakVoiceResult()" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          Listen to translation
+        </button>
+        <button class="act-btn" id="voiceCopyBtn" onclick="copyVoiceResult()" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy
+        </button>
+      </div>
+    </div>
+
+    <!-- CAMERA PANEL -->
+    <div id="cameraPanel">
+      <div class="camera-wrapper" id="cameraWrapper">
+        <div class="camera-placeholder" id="cameraPlaceholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <p>Camera will appear here</p>
+        </div>
+        <video id="cameraVideo" autoplay playsinline style="display:none"></video>
+        <canvas id="cameraCanvas" style="display:none"></canvas>
+        <div class="camera-overlay" id="scanOverlay" style="display:none">
+          <div class="scan-frame">
+            <div class="sf-corner tl"></div><div class="sf-corner tr"></div>
+            <div class="sf-corner bl"></div><div class="sf-corner br"></div>
+            <div class="scan-beam"></div>
+          </div>
+        </div>
+      </div>
+      <div class="camera-controls">
+        <button class="act-btn primary" id="startCamBtn" onclick="startCamera()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Start camera
+        </button>
+        <button class="act-btn" id="captureBtn" onclick="captureAndTranslate()" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          Capture & translate text
+        </button>
+        <button class="act-btn" id="stopCamBtn" onclick="stopCamera()" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          Stop
+        </button>
+        <span style="font-size:12px;color:var(--text3);margin-left:auto;">Point camera at text, then capture</span>
+      </div>
+      <div class="cam-result" id="camResult">
+        <div class="cam-result-label">Detected & translated</div>
+        <div class="cam-original" id="camOriginal"></div>
+        <div class="cam-translated" id="camTranslated"></div>
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <button class="act-btn" onclick="speakCamResult()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            Listen
+          </button>
+          <button class="act-btn" onclick="copyCamResult()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS -->
+    <div class="status-bar-bottom">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Ready</span>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="history-section" id="historySection" style="display:none">
+    <div class="history-title">Recent translations</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>Lexora · Free forever · No data stored on servers · Made by Nivedit Mohan</footer>
+
+<script>
+// ---- STATE ----
+let history = JSON.parse(localStorage.getItem('lg_history') || '[]');
+let translateTimer = null;
+let recognition = null;
+let isListening = false;
+let cameraStream = null;
+let voiceResultText = '';
+let camResultText = '';
+
+const LANG_NAMES = {
+  ta:'Tamil',te:'Telugu',hi:'Hindi',kn:'Kannada',ml:'Malayalam',
+  bn:'Bengali',mr:'Marathi',gu:'Gujarati',pa:'Punjabi',or:'Odia',
+  ur:'Urdu',en:'English',es:'Spanish',fr:'French',de:'German',
+  zh:'Chinese',ja:'Japanese',ar:'Arabic',ru:'Russian',pt:'Portuguese',auto:'Auto'
+};
+
+// ---- STATUS ----
+function setStatus(msg, state='ok') {
+  document.getElementById('statusText').textContent = msg;
+  const dot = document.getElementById('statusDot');
+  dot.className = 'status-dot' + (state==='loading'?' loading':state==='error'?' error':'');
+}
+
+// ---- TRANSLATION ----
+async function translate(text, from, to) {
+  if (!text.trim()) return '';
+  const langPair = (from === 'auto' ? 'autodetect' : from) + '|' + to;
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${langPair}`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (data.responseStatus === 200) return data.responseData.translatedText;
+  throw new Error(data.responseDetails || 'Translation failed');
+}
+
+// ---- TEXT MODE ----
+function onInput() {
+  const t = document.getElementById('inputText').value;
+  document.getElementById('charCount').textContent = t.length + ' / 1000';
+  clearTimeout(translateTimer);
+  if (t.trim().length > 2) {
+    setStatus('Translating...', 'loading');
+    translateTimer = setTimeout(translateNow, 700);
+  } else {
+    document.getElementById('outputText').innerHTML = '<span class="output-placeholder">Translation appears here</span>';
+    setStatus('Ready');
+  }
+}
+
+async function translateNow() {
+  const text = document.getElementById('inputText').value.trim();
+  if (!text) return;
+  const from = document.getElementById('fromLang').value;
+  const to = document.getElementById('toLang').value;
+  setStatus('Translating...', 'loading');
+  try {
+    const result = await translate(text, from, to);
+    document.getElementById('outputText').textContent = result;
+    setStatus('Done · via MyMemory API');
+    addHistory(text, result, from, to);
+  } catch(e) {
+    setStatus('Error: ' + e.message, 'error');
+  }
+}
+
+function onLangChange() {
+  const t = document.getElementById('inputText').value.trim();
+  if (t.length > 2) translateNow();
+}
+
+function clearText() {
+  document.getElementById('inputText').value = '';
+  document.getElementById('outputText').innerHTML = '<span class="output-placeholder">Translation appears here</span>';
+  document.getElementById('charCount').textContent = '0 / 1000';
+  setStatus('Ready');
+}
+
+function copyOutput() {
+  const t = document.getElementById('outputText').textContent;
+  if (!t || t === 'Translation appears here') return;
+  navigator.clipboard.writeText(t).then(() => showToast('Copied to clipboard'));
+}
+
+// ---- VOICE MODE ----
+function toggleVoice() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    showToast('Voice not supported in this browser. Try Chrome.');
+    return;
+  }
+  if (isListening) stopVoice(); else startVoice();
+}
+
+function startVoice() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  const fromLang = document.getElementById('fromLang').value;
+  recognition.lang = fromLang === 'auto' ? 'en-IN' : getLangCode(fromLang);
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  recognition.onstart = () => {
+    isListening = true;
+    document.getElementById('voiceRing').classList.add('listening');
+    document.getElementById('voiceHint').textContent = 'Listening... speak now';
+    setStatus('Listening...', 'loading');
+  };
+  recognition.onresult = async (e) => {
+    const transcript = Array.from(e.results).map(r=>r[0].transcript).join('');
+    document.getElementById('voiceOriginal').textContent = transcript;
+    document.getElementById('voiceBox').style.display = 'block';
+    if (e.results[0].isFinal) {
+      setStatus('Translating...', 'loading');
+      const to = document.getElementById('toLang').value;
+      const from = fromLang === 'auto' ? 'en' : fromLang;
+      try {
+        const result = await translate(transcript, from, to);
+        document.getElementById('voiceTranslated').textContent = result;
+        voiceResultText = result;
+        document.getElementById('voiceSpeakBtn').style.display = 'flex';
+        document.getElementById('voiceCopyBtn').style.display = 'flex';
+        setStatus('Done');
+        addHistory(transcript, result, from, to);
+      } catch(e) { setStatus('Translation error', 'error'); }
+    }
+  };
+  recognition.onend = () => {
+    isListening = false;
+    document.getElementById('voiceRing').classList.remove('listening');
+    document.getElementById('voiceHint').textContent = 'Tap to speak again';
+  };
+  recognition.onerror = (e) => {
+    isListening = false;
+    document.getElementById('voiceRing').classList.remove('listening');
+    document.getElementById('voiceHint').textContent = 'Error: ' + e.error + '. Tap to retry.';
+    setStatus('Voice error', 'error');
+  };
+  recognition.start();
+}
+
+function stopVoice() {
+  if (recognition) recognition.stop();
+}
+
+function speakVoiceResult() { speak(voiceResultText, document.getElementById('toLang').value); }
+function copyVoiceResult() { navigator.clipboard.writeText(voiceResultText).then(()=>showToast('Copied!')); }
+
+function getLangCode(code) {
+  const map = {ta:'ta-IN',te:'te-IN',hi:'hi-IN',kn:'kn-IN',ml:'ml-IN',
+    bn:'bn-IN',mr:'mr-IN',gu:'gu-IN',pa:'pa-IN',ur:'ur-IN',
+    en:'en-IN',es:'es-ES',fr:'fr-FR',de:'de-DE',zh:'zh-CN',
+    ja:'ja-JP',ar:'ar-SA',ru:'ru-RU',pt:'pt-BR'};
+  return map[code] || 'en-IN';
+}
+
+// ---- CAMERA MODE ----
+async function startCamera() {
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const vid = document.getElementById('cameraVideo');
+    vid.srcObject = cameraStream;
+    vid.style.display = 'block';
+    document.getElementById('cameraPlaceholder').style.display = 'none';
+    document.getElementById('scanOverlay').style.display = 'flex';
+    document.getElementById('startCamBtn').style.display = 'none';
+    document.getElementById('captureBtn').style.display = 'flex';
+    document.getElementById('stopCamBtn').style.display = 'flex';
+    setStatus('Camera on · capture to extract text');
+  } catch(e) {
+    setStatus('Camera access denied', 'error');
+    showToast('Allow camera access in browser settings');
+  }
+}
+
+function stopCamera() {
+  if (cameraStream) { cameraStream.getTracks().forEach(t=>t.stop()); cameraStream = null; }
+  document.getElementById('cameraVideo').style.display = 'none';
+  document.getElementById('cameraPlaceholder').style.display = 'flex';
+  document.getElementById('scanOverlay').style.display = 'none';
+  document.getElementById('startCamBtn').style.display = 'flex';
+  document.getElementById('captureBtn').style.display = 'none';
+  document.getElementById('stopCamBtn').style.display = 'none';
+  setStatus('Ready');
+}
+
+async function captureAndTranslate() {
+  const vid = document.getElementById('cameraVideo');
+  const canvas = document.getElementById('cameraCanvas');
+  canvas.width = vid.videoWidth;
+  canvas.height = vid.videoHeight;
+  canvas.getContext('2d').drawImage(vid, 0, 0);
+  setStatus('Reading text from image...', 'loading');
+
+  // Use Tesseract.js for OCR
+  if (!window.Tesseract) {
+    showToast('Loading OCR engine...');
+    await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  }
+
+  try {
+    const { data: { text } } = await Tesseract.recognize(canvas, 'eng+tam+tel+hin+kan+mal+ben+mar+guj+pan');
+    const cleanText = text.trim();
+    if (!cleanText) { setStatus('No text found. Try again.', 'error'); return; }
+    document.getElementById('camOriginal').textContent = cleanText.slice(0, 200);
+    setStatus('Translating...', 'loading');
+    const to = document.getElementById('toLang').value;
+    const from = document.getElementById('fromLang').value;
+    const result = await translate(cleanText.slice(0,500), from === 'auto' ? 'en' : from, to);
+    document.getElementById('camTranslated').textContent = result;
+    camResultText = result;
+    document.getElementById('camResult').style.display = 'block';
+    setStatus('Done · text extracted and translated');
+    addHistory(cleanText.slice(0,80), result, from, to);
+  } catch(e) {
+    setStatus('OCR failed: ' + e.message, 'error');
+  }
+}
+
+function speakCamResult() { speak(camResultText, document.getElementById('toLang').value); }
+function copyCamResult() { navigator.clipboard.writeText(camResultText).then(()=>showToast('Copied!')); }
+
+function loadScript(src) {
+  return new Promise((res,rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+
+// ---- TTS ----
+function speak(text, langCode) {
+  if (!text) return;
+  const utter = new SpeechSynthesisUtterance(text);
+  const targetLang = getLangCode(langCode);
+  utter.lang = targetLang;
+
+  // Try to find a voice that matches the target language
+  const voices = window.speechSynthesis.getVoices();
+  const exactMatch = voices.find(v => v.lang === targetLang);
+  const prefixMatch = voices.find(v => v.lang.startsWith(targetLang.split('-')[0]));
+  if (exactMatch) utter.voice = exactMatch;
+  else if (prefixMatch) utter.voice = prefixMatch;
+
+  window.speechSynthesis.cancel();
+
+  // Voices may not be loaded yet — wait if needed
+  if (voices.length === 0) {
+    window.speechSynthesis.addEventListener('voiceschanged', function handler() {
+      window.speechSynthesis.removeEventListener('voiceschanged', handler);
+      const v2 = window.speechSynthesis.getVoices();
+      const e2 = v2.find(v => v.lang === targetLang);
+      const p2 = v2.find(v => v.lang.startsWith(targetLang.split('-')[0]));
+      if (e2) utter.voice = e2;
+      else if (p2) utter.voice = p2;
+      window.speechSynthesis.speak(utter);
+    }, { once: true });
+  } else {
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+function speakText(which) {
+  if (which === 'input') {
+    const t = document.getElementById('inputText').value;
+    speak(t, document.getElementById('fromLang').value);
+  } else {
+    const t = document.getElementById('outputText').textContent;
+    if (t && t !== 'Translation appears here') speak(t, document.getElementById('toLang').value);
+  }
+}
+
+// ---- HISTORY ----
+function addHistory(original, translated, from, to) {
+  const item = { original, translated, from, to, time: Date.now() };
+  history.unshift(item);
+  if (history.length > 20) history = history.slice(0, 20);
+  localStorage.setItem('lg_history', JSON.stringify(history));
+  renderHistory();
+}
+
+function renderHistory() {
+  if (!history.length) { document.getElementById('historySection').style.display = 'none'; return; }
+  document.getElementById('historySection').style.display = 'block';
+  const list = document.getElementById('historyList');
+  list.innerHTML = history.slice(0,5).map((h,i) => `
+    <div class="history-item" onclick="loadHistory(${i})">
+      <div class="hi-text">
+        <div class="hi-original">${escHtml(h.original.slice(0,60))}${h.original.length>60?'…':''}</div>
+        <div class="hi-translated">${escHtml(h.translated.slice(0,60))}${h.translated.length>60?'…':''}</div>
+        <div class="hi-meta">${LANG_NAMES[h.from]||h.from} → ${LANG_NAMES[h.to]||h.to} · ${timeAgo(h.time)}</div>
+      </div>
+      <button class="hi-delete" onclick="event.stopPropagation();deleteHistory(${i})" title="Remove">×</button>
+    </div>
+  `).join('');
+}
+
+function loadHistory(i) {
+  const h = history[i];
+  switchMode('text', document.getElementById('tab-text'));
+  document.getElementById('inputText').value = h.original;
+  document.getElementById('outputText').textContent = h.translated;
+  document.getElementById('fromLang').value = h.from;
+  document.getElementById('toLang').value = h.to;
+  document.getElementById('charCount').textContent = h.original.length + ' / 1000';
+}
+
+function deleteHistory(i) {
+  history.splice(i, 1);
+  localStorage.setItem('lg_history', JSON.stringify(history));
+  renderHistory();
+}
+
+function timeAgo(ts) {
+  const s = Math.floor((Date.now()-ts)/1000);
+  if (s<60) return 'just now';
+  if (s<3600) return Math.floor(s/60)+'m ago';
+  if (s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+
+function escHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ---- MODE SWITCH ----
+function switchMode(mode, btn) {
+  document.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('textPanel').style.display = mode==='text'?'block':'none';
+  document.getElementById('voicePanel').style.display = mode==='voice'?'flex':'none';
+  document.getElementById('cameraPanel').style.display = mode==='camera'?'flex':'none';
+  if (mode !== 'camera' && cameraStream) stopCamera();
+  if (mode !== 'voice' && isListening) stopVoice();
+  setStatus('Ready');
+}
+
+function swapLangs() {
+  const f = document.getElementById('fromLang');
+  const t = document.getElementById('toLang');
+  const fv = f.value, tv = t.value;
+  if (fv === 'auto') return;
+  f.value = tv; t.value = fv;
+  const inp = document.getElementById('inputText');
+  const out = document.getElementById('outputText');
+  const outText = out.textContent;
+  if (outText && outText !== 'Translation appears here') {
+    inp.value = outText;
+    out.innerHTML = '<span class="output-placeholder">Translation appears here</span>';
+    translateNow();
+  }
+}
+
+// ---- TOAST ----
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(()=>{ t.style.display='none'; }, 2200);
+}
+
+// ---- INIT ----
+renderHistory();
+setStatus('Ready · supports 20+ languages');
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# Vercel
+.vercel/
+
+# Dependencies and logs (if you add tooling later)
+node_modules/
+*.log
+
+# Environment files
+.env
+.env.*
